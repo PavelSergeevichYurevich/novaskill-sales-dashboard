@@ -1,0 +1,26 @@
+const data = {
+  months: ["Июнь", "Июль", "Август"],
+  warm: [92, 127, 176],
+  hot: [9, 14, 18],
+  evening: 0.64,
+  peak: 86,
+  launches: [176, 420, 690],
+  duration: 2,
+  staff: 12,
+  shift: 9.2,
+  calls: 96,
+  messages: 118,
+  phone: 128,
+  activity: 6.2,
+  median: "8 ч 40 мин",
+  speed: [6, 34, 65],
+  funnel: [
+    [100, 64, 18, 7],
+    [100, 82, 61, 43],
+  ],
+  hours: 48,
+  productivity: 7,
+  days: 7,
+  schedules: [6, 5],
+};
+if (typeof module !== "undefined") module.exports = data;
