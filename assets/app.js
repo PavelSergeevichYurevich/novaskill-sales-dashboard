@@ -75,18 +75,18 @@ show(
     )
     .join(""),
 );
-function chart(i) {
-  const x = (j) => 10 + j * 40,
-    y = (v) => 88 - v * 0.43;
-  const points = (a) => a.map((v, j) => x(j) + "," + y(v)).join(" ");
-  return `<div class="plot"><svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
- <defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#2563eb" stop-opacity=".2"/><stop offset="1" stop-color="#2563eb" stop-opacity=".01"/></linearGradient></defs>
- <rect x="${x(i) - 9}" width="18" height="92" fill="#eff5ff"/>
- ${[20, 42, 64, 88].map((v) => `<path d="M0 ${v}H100" stroke="#dbe3ee" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`).join("")}
- <polygon points="10,88 ${points(warm)} 90,88" fill="url(#fade)"/>
- ${[warm, hot].map((a, k) => `<polyline points="${points(a)}" stroke="${k ? "#ed8a16" : "#2563eb"}" fill="none" stroke-width="3" vector-effect="non-scaling-stroke"/>`).join("")}</svg>
- ${[warm, hot].map((a, k) => a.map((v, j) => `<b class="point ${k ? "amber" : ""}" style="left:${x(j)}%;top:${y(v)}%">${v}</b>`).join("")).join("")}
- ${months.map((m, j) => `<span style="left:${x(j)}%" class="${j === i ? "active" : ""}">${m}</span>`).join("")}</div>`;
+function chart(values, selected, title, max, color) {
+  const ticks = [1, .75, .5, .25, 0].map(t =>
+    `<span class="tick" style="bottom:${100*t}%"><small>${t*max}</small></span>`
+  ).join("");
+  const columns = values.map((value, j) =>
+    `<div class="column ${j === selected ? "chosen" : ""}">
+      <div class="${color}" style="height:${100*value/max}%"><b>${value}</b></div>
+      <span class="${j === selected ? "active" : ""}">${months[j]}</span>
+    </div>`
+  ).join("");
+  return `<figure><figcaption>${title} за сутки</figcaption>
+    <div class="plot">${ticks}${columns}</div></figure>`;
 }
 tabs("months", months, 2, (i) => {
   const p = profile(i);
@@ -100,7 +100,10 @@ tabs("months", months, 2, (i) => {
         )
         .join("") +
       "</div>" +
-      chart(i) +
+      `<div class="charts">
+        ${chart(warm, i, "Тёплые контакты", 200, "blue")}
+        ${chart(hot, i, "Горячие заявки", 20, "gold")}
+      </div>` +
       `<p>Июнь → август · Тёплые +${fmt(growth(warm, 2, 0))}% · Горячие +${fmt(growth(hot, 2, 0), 0)}%</p>`,
   );
   show(
@@ -113,12 +116,13 @@ tabs("months", months, 2, (i) => {
 });
 show(
   "peaks",
-  [...launches, data.peak]
+  launches
     .map(
       (v, i) =>
-        `<div><small>${["День августа", "Средний запуск", "Максимальный пик", "Пик горячих заявок"][i]}</small><b>${v} / сутки</b>${bar((v / 690) * 100, i ? "gold" : "blue")}</div>`,
+        `<div><small>${["День августа", "Средний запуск", "Максимальный пик"][i]}</small><b>${v} / сутки</b>${bar((v / Math.max(...launches)) * 100, i ? "gold" : "blue")}</div>`,
     )
-    .join(""),
+    .join("") +
+    `<div class="hot-peak"><small>Пик горячих заявок</small><b>${data.peak} за сутки</b></div>`,
 );
 show(
   "activity",
@@ -185,6 +189,18 @@ show(
 );
 show("min", minimum);
 let scenario;
+function coverage({need, capacity, deficit}) {
+  const covered = Math.min(need, capacity);
+  return `<figure class="coverage">
+    <figcaption>Потребность за сутки · ${fmt(need)} чел.-ч</figcaption>
+    <div class="stack" aria-hidden="true">
+      <div class="blue" style="width:${100*covered/need}%"></div>
+      <div class="gold" style="width:${100*deficit/need}%"></div>
+    </div>
+    <small class="dot">Своя команда покрывает ${fmt(covered)} чел.-ч</small>
+    <small class="dot orange">Не покрыто ${fmt(deficit)} чел.-ч</small>
+  </figure>`;
+}
 function update() {
   const n = +$("size").value,
     k = +$("share").value,
@@ -225,6 +241,7 @@ function update() {
     "plan",
     `<b>Обычный день · 48 чел.-ч</b>${bar(k)}<p>Новые клиенты — ${fmt(f.fresh)} ч · Текущие сделки — ${fmt(f.regular)} ч</p>` +
       line("Новые в сценарии", fmt(f.scaled) + " ч") +
+      coverage(f) +
       line("Всего за сутки", fmt(f.need) + " чел.-ч") +
       line("Свой ресурс", f.capacity + " чел.-ч") +
       line("Дефицит за сутки", fmt(f.deficit) + " чел.-ч") +

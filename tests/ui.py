@@ -28,11 +28,30 @@ with sync_playwright() as pw:
         if width in (360,1440):
             page.screenshot(path=str(root/f'docs/{width}.png'),full_page=True)
         assert page.locator('section').count()==6
+        for section in ('summary', 'decision'):
+            assert '10 менеджеров + 1 РОП' in content(section)
+            assert '12–13' in content(section)
+        assert page.locator('#peaks .track').count()==3
+        assert '86' in page.locator('.hot-peak').inner_text()
+        assert page.locator('.hot-peak .track').count()==0
+        def coverage(need, capacity):
+            covered=min(need,capacity)
+            labels=page.locator('.coverage small').all_text_contents()
+            for value,label in zip([covered,need-covered],labels,strict=True):
+                assert f'{value:.1f}'.replace('.',',')+' чел.-ч' in label
+            stack=page.locator('.stack')
+            widths=stack.locator('div').evaluate_all('(els)=>els.map(e=>e.getBoundingClientRect().width)')
+            total=stack.bounding_box()['width']
+            assert abs(sum(widths)-total)<0.1
+            assert abs(widths[0]-total*covered/need)<0.1
+        coverage(24+24*420/176,49)
         plan=content('plan')
         for m,v in [('Июнь','92'),('Июль','127'),('Август','176')]:
             select(m)
             assert content('trend').splitlines()[1].startswith(v)
-            assert page.locator('.plot .active').inner_text()==m and content('plan')==plan
+            assert page.locator('.plot .active').all_inner_texts()==[m,m] and content('plan')==plan
+            assert page.locator('.plot b').all_inner_texts()==['92','127','176','9','14','18']
+            assert page.locator('.tick small').all_inner_texts()==['200','150','100','50','0','20','15','10','5','0']
         select('Горячие заявки')
         assert '43%' in content('funnel')
         select('Тёплые контакты')
@@ -40,13 +59,17 @@ with sync_playwright() as pw:
         for title,v in [('Обычный день','48,0'),('Запуск','81,3'),('Максимум','118,1')]:
             select(title)
             assert v in content('plan')
+            coverage(24+24*{'Обычный день':176,'Запуск':420,'Максимум':690}[title]/176,49)
         page.locator('#size').press('End')
+        coverage(24+24*690/176,105)
         assert '45,7%' in content('team') and '105 чел.-ч' in content('plan')
         page.locator('#share').press('Home')
+        coverage(48,105)
         assert '48,0' in content('plan') and '45,7%' in content('team')
         page.locator('#share').press('End')
         assert '188,2' in content('plan')
         page.locator('#size').press('Home')
+        coverage(48*690/176,21)
         assert 'Дефицит' in content('team') and '21 чел.-ч' in content('plan')
         page.locator('.cta').click()
         assert page.locator('#decision').bounding_box()['y']<height
