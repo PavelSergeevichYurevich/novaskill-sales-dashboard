@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <link rel="icon" href="data:," /><title>
+    NovaSkill — собственный отдел продаж
+  </title>
+  <link rel="stylesheet" href="assets/styles.css" />
+  <header>
+    <div class="wrap">
+      <a class="brand" href="#summary"
+        ><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+          <rect width="34" height="34" rx="10" fill="#2563eb" />
+          <path
+            d="M9 24V10L25 24V10"
+            stroke="white"
+            stroke-width="4"
+            stroke-linejoin="round"
+            fill="none"
+          /></svg
+        >NovaSkill</a
+      >
+      <nav></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="summary">
+      <div class="row">
+        <h1>NovaSkill — собственный отдел продаж</h1>
+        <span class="date">Июнь — август 2026</span>
+      </div>
+      <div class="four" id="metrics"></div>
+      <div class="banner row">
+        <div>
+          <strong>Поэтапный переход на гибридную модель</strong>Своя команда
+          ведёт регулярный поток и усиливает вечерние смены. Подрядчик страхует
+          на запусках.
+        </div>
+        <a class="cta" href="#decision">Показать рекомендацию　↓</a>
+      </div>
+    </section>
+    <section id="demand">
+      <div class="row">
+        <h2>Динамика и профиль спроса</h2>
+        <div class="tabs" id="months"></div>
+      </div>
+      <div class="grid">
+        <article>
+          <h3>Входящий поток за сутки</h3>
+          <div id="trend"></div>
+        </article>
+        <article>
+          <h3>Распределение контактов</h3>
+          <div id="profile"></div>
+        </article>
+      </div>
+      <article>
+        <h3>Нагрузка в дни запуска</h3>
+        <div id="peaks" class="four"></div>
+        <p>Показатели за весь период. Пик обычно длится два дня.</p>
+      </article>
+    </section>
+    <section id="audit">
+      <h2>Диагностика подрядчика</h2>
+      <div class="grid">
+        <article>
+          <h3>Активность за сутки</h3>
+          <div id="activity"></div>
+        </article>
+        <article>
+          <h3>Скорость ответа</h3>
+          <div id="speed"></div>
+        </article>
+      </div>
+      <aside>
+        Проверьте, как распределены смены, кто отвечает за первое касание и
+        какие заявки берут первыми. По численности команды нельзя установить
+        причину задержек.
+      </aside>
+    </section>
+    <section id="sales">
+      <div class="row">
+        <h2>Воронка продаж</h2>
+        <div class="tabs" id="groups"></div>
+      </div>
+      <div class="grid">
+        <article>
+          <h3>Из 100 обращений</h3>
+          <div id="funnel"></div>
+        </article>
+        <article id="conversion"></article>
+      </div>
+    </section>
+    <section id="builder">
+      <h2>Конструктор отдела продаж</h2>
+      <aside>
+        Для 48 полезных часов в сутки нужно минимум <b id="min"></b> менеджеров
+        в смене. Отдел работает ежедневно, каждый менеджер даёт 7 полезных
+        часов. Руководитель учитывается отдельно.
+      </aside>
+      <div class="grid equal">
+        <article>
+          <h3>Собственная команда</h3>
+          <label for="size"
+            >Менеджеров в смене <output id="num"></output
+          ></label>
+          <input id="size" type="range" min="3" max="15" value="7" />
+          <div class="row small"><span>3</span><span>15</span></div>
+          <div id="team" aria-live="polite"></div>
+          <p>
+            Принятые пороги загрузки — резерв ниже 90%, баланс от 90% до 100%,
+            дефицит выше 100%.
+          </p>
+          <p>
+            Резерв покрывает отпуска, болезни и другие отсутствия. Доля
+            недоступности 15–20% принята для оценки.
+          </p>
+        </article>
+        <article>
+          <h3>Подрядчик на запуске</h3>
+          <div class="tabs" id="cases"></div>
+          <p id="baseline"></p>
+          <label for="share"
+            >Доля рабочего времени на обработку новых клиентов
+            <output id="pct"></output
+          ></label>
+          <input
+            id="share"
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            value="50"
+          />
+          <p>
+            Какая часть ежедневной работы менеджеров зависит от количества новых
+            обращений. Остальная работа в рамках краткосрочного прогноза условно
+            остаётся неизменной. По умолчанию принято 50%, поскольку фактическое
+            распределение рабочего времени неизвестно.
+          </p>
+          <div id="plan" aria-live="polite"></div>
+          <p>
+            Для подрядчика приняты 7 полезных часов за смену. Оценка в полных
+            сменах не задаёт точное расписание и не учитывает накопление
+            повторных касаний после запуска.
+          </p>
+        </article>
+      </div>
+    </section>
+    <section id="decision" tabindex="-1">
+      <h2>Управленческое решение</h2>
+      <div class="grid equal">
+        <article>
+          <h3>Свой удалённый отдел</h3>
+          Начните с 10 менеджеров в эквиваленте полной занятости и одного
+          руководителя. Усильте вечер неполными сменами. Горячие заявки берите
+          первыми. По результатам работы оцените расширение до 12–13 менеджеров.
+        </article>
+        <article>
+          <h3>Подрядчик</h3>
+          Сохраните подстраховку на время найма. Заранее бронируйте смены по
+          календарю запусков для покрытия краткосрочного дефицита. Передавайте
+          часть тёплых контактов на первичную обработку.
+        </article>
+      </div>
+      <article>
+        <h3>План перехода</h3>
+        <ol>
+          <li>Собрать команду</li>
+          <li>Начать работать параллельно с подрядчиком</li>
+          <li>Передать регулярный поток своей команде</li>
+          <li>Проверить операционные показатели</li>
+          <li>Уточнить численность</li>
+          <li>Привлекать подрядчика по плану</li>
+        </ol>
+      </article>
+      <article>
+        <h3>Предлагаемые управленческие нормативы</h3>
+        <div id="targets"></div>
+        <p>
+          Для ответа за 15 минут базы различаются. Сейчас измерен весь поток,
+          цель задана только для горячих заявок. Напрямую сравнивать эти доли
+          нельзя.
+        </p>
+      </article>
+      <aside>
+        Рекомендуется поэтапный переход на собственный удалённый отдел продаж с
+        усилением в вечерние часы. Подрядчика следует сохранить для подстраховки
+        и планового покрытия пиковых запусков. Такая модель повышает
+        потенциальную управляемость продаж без необходимости содержать
+        постоянный штат, рассчитанный на максимальную нагрузку. Финансовая
+        целесообразность требует отдельного подтверждения.
+      </aside>
+      <p>
+        NovaSkill · Вымышленные данные работодателя за июнь — август 2026 года.
+        Источники — CRM, телефония и платформа курса.
+      </p>
+    </section>
+  </main>
+  <script src="assets/data.js"></script>
+  <script src="assets/calculations.js"></script>
+  <script src="assets/app.js"></script>
+</html>
